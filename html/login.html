@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="aurora-container"><div class="blob blob-1"></div><div class="blob blob-3"></div></div>
+
+    <div class="container">
+        <div class="glass-card">
+            <h2 style="margin-bottom: 20px;">Selamat Datang</h2>
+            <form id="loginForm" style="width: 100%;">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="email" class="glass-input" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" class="glass-input" required>
+                </div>
+                <button type="submit" class="btn-primary">Masuk</button>
+            </form>
+            <p class="link-text">Belum punya akun? <a href="signup.html">Daftar disini</a></p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, signInWithEmailAndPassword } from './firebase-config.js';
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                window.location.href = "index.html";
+            } catch (error) {
+                alert("Login gagal: " + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

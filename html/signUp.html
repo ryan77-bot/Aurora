@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="aurora-container"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+
+    <div class="container">
+        <div class="glass-card">
+            <h2 style="margin-bottom: 20px;">Daftar Akun</h2>
+            <form id="signupForm" style="width: 100%;">
+                <div class="input-group">
+                    <label>Nama Panggilan</label>
+                    <input type="text" id="name" class="glass-input" required>
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="email" class="glass-input" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" class="glass-input" required>
+                </div>
+                <button type="submit" class="btn-primary">Buat Akun</button>
+            </form>
+            <p class="link-text">Sudah punya akun? <a href="login.html">Login disini</a></p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, createUserWithEmailAndPassword, updateProfile, db, setDoc, doc } from './firebase-config.js';
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+
+            try {
+                // 1. Buat User di Auth
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // 2. Update Nama
+                await updateProfile(user, { displayName: name });
+
+                // 3. Simpan data user ke Database Firestore
+                await setDoc(doc(db, "users", user.uid), {
+                    username: name,
+                    email: email,
+                    joinedAt: new Date()
+                });
+
+                alert("Akun berhasil dibuat! Silakan login.");
+                window.location.href = "login.html";
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

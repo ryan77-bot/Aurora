@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Playlist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="aurora-container"><div class="blob blob-2"></div></div>
+
+    <div class="container">
+        <div class="glass-card" style="align-items: flex-start;">
+            <h2 style="margin-bottom: 20px;">Playlist Saya</h2>
+            <div id="playlistContainer" style="width: 100%;">
+                <p style="text-align: center; opacity: 0.5;">Memuat lagu...</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-link"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="search.html" class="nav-link"><i class="fas fa-search"></i><span>Cari</span></a>
+        <a href="playlist.html" class="nav-link active"><i class="fas fa-list-ul"></i><span>Playlist</span></a>
+        <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i><span>Setting</span></a>
+    </nav>
+
+    <script type="module">
+    // Tambah import 'deleteDoc' dan 'doc'
+    import { auth, db, collection, getDocs, query, where, onAuthStateChanged, deleteDoc, doc } from './firebase-config.js';
+
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            const listContainer = document.getElementById('playlistContainer');
+            listContainer.innerHTML = '<p style="text-align:center;">Memuat...</p>';
+
+            // Load Data
+            async function loadPlaylist() {
+                listContainer.innerHTML = "";
+                const q = query(collection(db, "playlists"), where("userId", "==", user.uid));
+                const querySnapshot = await getDocs(q);
+
+                if(querySnapshot.empty) {
+                    listContainer.innerHTML = "<p style='text-align:center;'>Belum ada lagu tersimpan.</p>";
+                } else {
+                    querySnapshot.forEach((documentSnapshot) => {
+                        const song = documentSnapshot.data();
+                        const docId = documentSnapshot.id; // Ambil ID dokumen buat dihapus nanti
+
+                        const item = document.createElement('div');
+                        item.className = 'playlist-item';
+                        item.innerHTML = `
+                            <div style="display:flex; align-items:center; gap:15px; flex-grow:1;">
+                                <img src="${song.cover}" class="playlist-img">
+                                <div class="playlist-info">
+                                    <h4>${song.title}</h4>
+                                    <p>${song.artist}</p>
+                                </div>
+                            </div>
+                            <button class="btn-delete" data-id="${docId}" style="background:none; border:none; color:#ff4444; cursor:pointer;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        `;
+                        listContainer.appendChild(item);
+                    });
+
+                    // Pasang event listener untuk semua tombol delete
+                    document.querySelectorAll('.btn-delete').forEach(btn => {
+                        btn.addEventListener('click', async (e) => {
+                            const idLagu = e.currentTarget.getAttribute('data-id');
+                            if(confirm("Yakin mau hapus lagu ini?")) {
+                                await deleteDoc(doc(db, "playlists", idLagu));
+                                loadPlaylist(); // Reload list setelah hapus
+                            }
+                        });
+                    });
+                }
+            }
+            loadPlaylist(); // Jalankan fungsi
+        } else {
+            window.location.href = "login.html";
+        }
+    });
+</script>
+</body>
+</html>
